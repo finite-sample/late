@@ -104,3 +104,11 @@ def test_generated_outputs_account_for_all_replications(tmp_path):
         assert row["repetitions"] == 10
         assert 0 <= row["coverage"] <= 1 - row["unavailable"] + 1e-12
     assert (tmp_path / "coverage_table.tex").read_text().count("\\\\") == 9
+    assert rows[3]["scenario"] == "Assume perfect sensitivity"
+    assert rows[3]["mean_f"] == pytest.approx(Design().alpha)
+    weak = rows[6]
+    macros = (tmp_path / "results.tex").read_text()
+    available = round(10 * (1 - weak["unavailable"]))
+    covered = round(10 * weak["coverage"])
+    assert rf"\WeakAvailable}}{{{available}}}" in macros
+    assert rf"\WeakMissed}}{{{available - covered}}}" in macros
