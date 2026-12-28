@@ -189,7 +189,7 @@ def run_study(repetitions=2000, seed=20261009, output=ROOT / "note" / "generated
         ("Strong signal", replace(base, dose=5), "known"),
         ("Moderate signal", base, "known"),
         ("Moderate, validated", base, "validated"),
-        ("Assume perfect detection", base, "perfect sensitivity"),
+        ("Assume perfect sensitivity", base, "perfect sensitivity"),
         ("Serial noise, validated", replace(base, rho=0.6), "validated"),
         ("Serial noise, iid rates", replace(base, rho=0.6), "iid rates"),
         ("Weak signal, validated", replace(base, dose=0.5), "validated"),
@@ -250,6 +250,10 @@ def run_study(repetitions=2000, seed=20261009, output=ROOT / "note" / "generated
         macros[label + "Coverage"] = f"{rows[idx]['coverage']:.3f}"
         macros[label + "Bias"] = f"{rows[idx]['bias']:.1f}"
         macros[label + "Unavailable"] = f"{rows[idx]['unavailable']:.3f}"
+    weak = rows[6]
+    available = repetitions - round(weak["unavailable"] * repetitions)
+    macros["WeakAvailable"] = str(available)
+    macros["WeakMissed"] = str(available - round(weak["coverage"] * repetitions))
     macros["ModerateSensitivity"] = f"{gaussian_rates(base)[0]:.3f}"
     (output / "results.tex").write_text(
         "\n".join(
